@@ -14,10 +14,8 @@ rotate() {
 
     m=$(( m % 100 ))
     if [ "$n" -ne 0 ] && [ "$dir" = "L" ] && [ "$m" -ge "$n" ]; then
-        echo $dir $n $m
         total=$((total + 1))
     elif [ "$n" -ne 0 ] && [ "$dir" = "R" ] && [ "$m" -ge "$(( 100 - n ))" ]; then
-        echo $dir $n $m
         total=$((total + 1))
     fi
   
