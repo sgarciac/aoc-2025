@@ -1,0 +1,33 @@
+(defun read-map (file)
+  (let* ((lines (with-open-file (s file)
+                  (loop for line = (read-line s nil) while line collect line)))
+         (rows (length lines))
+         (cols (length (first lines)))
+         (m (make-array (list rows cols))))
+    (loop for line in lines
+          for  row from 0 below rows
+          do (loop for col from 0 below cols do (setf (aref m row col) (aref line col))))    m))
+
+(defun make-pos (row col) (cons row col))
+(defun row (pos) (car pos))
+(defun col (pos) (cdr pos))
+(defun up (pos) (make-pos (1- (row pos)) (col pos)))
+(defun down (pos) (make-pos (1+ (row pos)) (col pos)))
+(defun left (pos) (make-pos (row pos) (1- (col pos))))
+(defun right (pos) (make-pos (row pos) (1+ (col pos))))
+(defun upright (pos) (make-pos (1- (row pos)) (1+ (col pos))))
+(defun downright (pos) (make-pos (1+ (row pos)) (1+ (col pos))))
+(defun upleft (pos) (make-pos (1- (row pos)) (1- (col pos))))
+(defun downleft (pos) (make-pos (1+ (row pos)) (1- (col pos))))
+
+
+(defun rows (m) (array-dimension m 0))
+(defun cols (m) (array-dimension m 1))
+(defun within-bounds (m pos)
+  (and (>= (row pos) 0) (>= (col pos) 0)
+       (< (row pos) (rows m)) (< (col pos) (cols m))))
+(defun val (m pos) (aref m (row pos) (col pos)))
+(defun setval (m pos v) (setf (aref m (row pos) (col pos)) v))
+(defun adjs (m pos)
+  (loop for adj in (list (up pos) (down pos) (left pos) (right pos) (upright pos) (downright pos) (upleft pos) (downleft pos))
+        when (within-bounds m adj) collect adj))
