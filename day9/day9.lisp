@@ -127,12 +127,13 @@
 ;; part 2
 (loop
   with memo = (make-hash-table :test #'equal)
-  with points = (read-input "example")
+  with points = (read-input "input")
   with borders = (init-colors-border points)
+  for i = 0 then (1+ i)
   with maxarea = 0
   for point in points
   do
-     (progn (print point)
+     (progn (print  i)
             (loop for point2 in points
                   do
                      (let* ((pairs (list point point2))
@@ -143,5 +144,3 @@
                                   (all-inside borders points tl br memo))
                          (setf maxarea (area tl br))))))
   finally (return maxarea))
-
-(area (cons 98292 50082) (cons 97437 57349))
