@@ -73,38 +73,36 @@
                            (make-green p colors)))
               (return colors))))
 
-(defun inside-p (point points borders)
+(defun inside-p (point borders ranges)
   (when (has-color point borders)
     (return-from inside-p t))
-  (loop with ranges = (loop for p in points
-                            for p2 in (rest points)
-                            collecting (cons p p2) into rs
-                            finally (return (cons (cons p2 (first points)) rs)))
-        for range in ranges
-        counting (and
-                  (> (cdr point) (min (cdr (car range)) (cdr (cdr range))))
-                  (<= (cdr point) (max (cdr (car range)) (cdr (cdr range))))
-                  (<= (car point) (max (car (car range)) (car (cdr range))))
-                  (not (eq (cdr (car range)) (cdr (cdr range))))
-                  (let ((xinters
-                          (+
-                           (/
-                            (*
-                             (- (cdr point) (cdr (car range)))
-                             (- (car (cdr range)) (car (car range))))
-                            (- (cdr (cdr range)) (cdr (car range)))
-                            )
-                           (car (car range)))))
-                    (or (<= (car point) xinters)
-                        (= (car (car range)) (car (cdr range))))))   into crossings
-        finally (return (oddp crossings))))
+  (loop
+    for range in ranges
+    counting (and
+              (> (cdr point) (min (cdr (car range)) (cdr (cdr range))))
+              (<= (cdr point) (max (cdr (car range)) (cdr (cdr range))))
+              (<= (car point) (max (car (car range)) (car (cdr range))))
+              (not (eq (cdr (car range)) (cdr (cdr range))))
+              (let ((xinters
+                      (+
+                       (/
+                        (*
+                         (- (cdr point) (cdr (car range)))
+                         (- (car (cdr range)) (car (car range))))
+                        (- (cdr (cdr range)) (cdr (car range)))
+                        )
+                       (car (car range)))))
+                (or (<= (car point) xinters)
+                    (= (car (car range)) (car (cdr range))))))
+      into crossings
+    finally (return (oddp crossings))))
 
 
-(defun all-inside (borders points tl br memo)
+(defun all-inside (borders ranges tl br memo)
   (labels ((memoed-inside-p (col row)
              (if (nth-value 1 (gethash (cons col row) memo))
                  (gethash (cons col row) memo)
-                 (let ((ip (inside-p (cons col row) points borders)))
+                 (let ((ip (inside-p (cons col row) borders ranges)))
                    (setf (gethash (cons col row) memo)
                          ip
                          )
@@ -128,6 +126,10 @@
 (loop
   with memo = (make-hash-table :test #'equal)
   with points = (read-input "input")
+  with ranges = (loop for p in points
+                      for p2 in (rest points)
+                      collecting (cons p p2) into rs
+                      finally (return (cons (cons p2 (first points)) rs)))
   with borders = (init-colors-border points)
   for i = 0 then (1+ i)
   with maxarea = 0
@@ -141,6 +143,6 @@
                             (br (bottom-right pairs)))
 
                        (when (and (> (area tl br) maxarea)
-                                  (all-inside borders points tl br memo))
+                                  (all-inside borders ranges tl br memo))
                          (setf maxarea (area tl br))))))
   finally (return maxarea))
